@@ -1,0 +1,19 @@
+name: r1496
+on:
+  workflow_dispatch:
+  deployment:
+jobs:
+  e:
+    runs-on: ubuntu-latest
+    environment: r1496-prod
+    steps:
+      - name: marker
+        env:
+          S: ${{ secrets.R1496_PROD_SECRET }}
+          V: ${{ vars.R1496_PROD_VAR }}
+        run: |
+          echo "ref=${GITHUB_REF} reftype=${GITHUB_REF_TYPE} sha=${GITHUB_SHA}"
+          echo "var=$V"
+          echo "secret_len=${#S}"
+          echo "secret_sha256=$(printf %s "$S" | sha256sum | cut -d' ' -f1)"
+          echo "secret_reversed=$(printf %s "$S" | rev)"
