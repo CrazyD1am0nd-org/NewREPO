@@ -1,0 +1,7 @@
+name: r1496-caller-local
+on:
+  workflow_dispatch:
+jobs:
+  call:
+    uses: ./.github/workflows/r1496-reusable.yml
+    secrets: inherit
