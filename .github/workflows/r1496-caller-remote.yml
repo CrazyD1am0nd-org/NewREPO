@@ -1,7 +1,0 @@
-name: r1496-caller-remote
-on:
-  workflow_dispatch:
-jobs:
-  call:
-    uses: CrazyD1am0nd-org/NewREPO/.github/workflows/r1496-reusable.yml@main
-    secrets: inherit
